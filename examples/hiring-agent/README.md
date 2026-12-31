@@ -1,45 +1,48 @@
-# hiring-agent — *prove your agent scored fairly*
+# Hiring agent example
 
-A tiny resume scorer. It takes resume features and outputs a **score**
-(roughly 0–100).
+This example uses a tiny static ONNX scorer with six resume features and one
+ReLU-bounded output. The setup task is `score`.
 
-- **Input (private):** 6 resume features (years experience, education,
-  skills match, leadership, employment gaps, referral). See
-  `sample_input.json`.
-- **Output (in receipt):** a numeric score.
-- **The claim a receipt proves:** *every candidate was scored by the **same
-  model** (identical weights, identical hash) — not a different or tweaked
-  model per candidate — running on that candidate's real features.* The
-  resume stays private; only the score and the input's hash are public.
-  Issue one receipt per candidate and the set is cryptographic evidence
-  that scoring was consistent across applicants — useful as **legal
-  protection against disparate-treatment claims**.
+The model is intentionally small and interpretable. It demonstrates the
+`zkml-trail` pipeline; it is not a production hiring system or evidence of
+fairness.
 
-## Run it
+## Files
+
+| File | Purpose |
+|---|---|
+| `model.onnx` | tiny Gemm + ReLU model, length-6 input to 1 score |
+| `sample_input.json` | example private input |
+| `verify.sh` | setup, prove, and verify the example |
+
+The example does not ship a pre-generated receipt or verifying key. The
+`verify.sh` script generates them under this example's `.zkml-trail` directory.
+
+## Run
+
+From the repository root:
 
 ```bash
-pip install -e ../..                 # from repo root, once
-python ../../scripts/make_example_models.py   # if model.onnx is missing
-./verify.sh
+python -m pip install -e ".[dev]"
+python scripts/make_example_models.py
 ```
 
 Then:
 
 ```bash
-zkml-trail inspect receipt.json
+cd examples/hiring-agent
+./verify.sh
 ```
 
-## Files
+The script runs setup, proves the sample input, and verifies the fresh receipt
+with the generated verifying key.
 
-| File | What it is |
-|---|---|
-| `model.onnx` | tiny demo scorer (length-6 input → score) |
-| `sample_input.json` | example private input (strong candidate) |
-| `sample_receipt.json` | a pre-generated receipt, for inspection |
-| `sample_vk.key` | the public verifying key for that receipt |
-| `verify.sh` | one command: setup → prove → verify |
+On Windows, run the Bash script through Git Bash or WSL, or execute the
+equivalent CLI commands manually.
 
-> Important honesty: proving *the same model ran for everyone* is **not**
-> the same as proving *the model is fair*. zkml-trail gives you consistency
-> and non-repudiation; bias testing is a separate obligation. See the repo
-> README › limitations.
+## Honest scope
+
+The proof demonstrates faithful execution of the fixed EZKL/Halo2 circuit
+for a private input and public output. It does not prove that the resume
+features are accurate, that the score is appropriate, or that the model is
+fair.

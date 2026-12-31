@@ -1,42 +1,52 @@
-# trading-agent — *prove your agent traded*
+# Trading agent example
 
-A tiny momentum trading model. It takes recent normalized price-momentum
-features and outputs **sell / hold / buy**.
+This example uses a tiny static ONNX model with five normalized momentum
+features and three output logits. The setup task is `classification`, with
+labels `sell`, `hold`, and `buy`.
 
-- **Input (private):** 5 momentum features — `model.onnx` expects a length-5
-  vector. See `sample_input.json`.
-- **Output (in receipt):** a 3-way decision, decoded by argmax.
-- **The claim a receipt proves:** *the trade decision was produced by this
-  exact model (by hash) running on a real, private market-data input — not
-  by a human manually trading, and not by a different model.* The market
-  data stays private; only the decision and the input's hash are public.
-
-## Run it
-
-```bash
-pip install -e ../..                 # from repo root, once
-python ../../scripts/make_example_models.py   # if model.onnx is missing
-./verify.sh
-```
-
-`verify.sh` runs the real pipeline — compile circuit → prove → verify —
-and prints `verified: true`. Then:
-
-```bash
-zkml-trail inspect receipt.json
-```
+The model is intentionally small and interpretable. It demonstrates the
+`zkml-trail` pipeline; it is not a trading strategy or a production model.
 
 ## Files
 
-| File | What it is |
+| File | Purpose |
 |---|---|
-| `model.onnx` | tiny demo momentum model (length-5 input → 3 logits) |
-| `sample_input.json` | example private input (bullish momentum → buy) |
-| `sample_receipt.json` | a pre-generated receipt, for inspection |
-| `sample_vk.key` | the public verifying key for that receipt |
-| `verify.sh` | one command: setup → prove → verify |
+| `model.onnx` | tiny Gemm model, length-5 input to 3 logits |
+| `sample_input.json` | example private input |
+| `verify.sh` | setup, prove, and verify the example |
 
-> Note: `sample_receipt.json` was generated with a locally generated SRS
-> (the canonical ceremony host is unreachable in CI). To re-verify from
-> scratch with a consistent SRS, run `./verify.sh`, which regenerates the
-> bundle and verifies a fresh receipt. See the repo README › threat model.
+The example does not ship a pre-generated receipt or verifying key. The
+`verify.sh` script generates them under this example's `.zkml-trail` directory.
+
+## Run
+
+From the repository root:
+
+```bash
+python -m pip install -e ".[dev]"
+python scripts/make_example_models.py
+```
+
+Then:
+
+```bash
+cd examples/trading-agent
+./verify.sh
+```
+
+The script:
+
+1. runs setup with a classification task and labels;
+2. proves the sample input;
+3. verifies the fresh receipt with the generated verifying key;
+4. prints the inspection command.
+
+On Windows, run the Bash script through Git Bash or WSL, or execute the
+equivalent CLI commands manually.
+
+## Honest scope
+
+The proof demonstrates faithful execution of the fixed EZKL/Halo2 circuit
+for a private input and public output. It does not prove that the input
+represents real market data, that the decision is profitable, or that the
+trading policy is appropriate.
