@@ -1,4 +1,4 @@
-"""zkml-trail command-line interface.
+"""prooftrail command-line interface.
 
 Design principles baked in here:
   * Every command prints performance numbers (time + proof size) so users
@@ -17,7 +17,7 @@ import click
 
 from .version import __version__
 from .store import Store
-from .errors import ZkmlTrailError
+from .errors import ProofTrailError
 from .backend import setup_model, prove as backend_prove, verify as backend_verify
 from .receipt import build_receipt, inspect_receipt, decode_decision
 from .inputs import load_input_file
@@ -41,7 +41,7 @@ def _perf(label: str, value: str) -> None:
     click.echo(value)
 
 
-def _handle(e: ZkmlTrailError) -> None:
+def _handle(e: ProofTrailError) -> None:
     _err(f"\n✗ {e.message}")
     if e.hint:
         click.secho("\n  ┌─ what this means ──────────────────────────────",
@@ -54,7 +54,7 @@ def _handle(e: ZkmlTrailError) -> None:
 
 
 @click.group()
-@click.version_option(__version__, prog_name="zkml-trail")
+@click.version_option(__version__, prog_name="prooftrail")
 def cli() -> None:
     """Cryptographic receipts for AI agent decisions (ZK proofs via EZKL)."""
 
@@ -93,7 +93,7 @@ def setup(model, name, task, labels, threshold, calibration):
             model, name, task=task, labels=label_list, threshold=threshold,
             store=store, calibration_input=cal,
         )
-    except ZkmlTrailError as e:
+    except ProofTrailError as e:
         _handle(e)
         return
     m = res.meta
@@ -124,7 +124,7 @@ def setup(model, name, task, labels, threshold, calibration):
     click.echo("")
     _perf("setup time", f"{res.setup_time_s:.2f}s")
     click.echo("")
-    _hl("  Next: zkml-trail prove --model <model.onnx> --input <input.json> "
+    _hl("  Next: prooftrail prove --model <model.onnx> --input <input.json> "
         "--output receipt.json")
 
 
@@ -154,7 +154,7 @@ def prove(model, input_path, output_path):
     click.echo("  running model inference privately (input stays local)")
     try:
         res = backend_prove(model, values, store=store)
-    except ZkmlTrailError as e:
+    except ProofTrailError as e:
         _handle(e)
         return
 
@@ -164,7 +164,7 @@ def prove(model, input_path, output_path):
 
     decision = receipt["decision"]["decision"]
     conf = receipt["decision"]["confidence"]
-    _ok(f"\n✓ Receipt issued: {receipt['zkml_trail']['receipt_id']}")
+    _ok(f"\n✓ Receipt issued: {receipt['prooftrail']['receipt_id']}")
     click.echo("")
     click.echo(f"  decision   : {decision}" + (
         f"  (confidence {conf})" if conf is not None else ""))
@@ -177,7 +177,7 @@ def prove(model, input_path, output_path):
     _perf("proof time  ", f"{res.prove_time_s:.2f}s")
     _perf("proof size  ", f"{res.proof_size_bytes} bytes")
     click.echo("")
-    _hl("  Anyone can verify: zkml-trail verify "
+    _hl("  Anyone can verify: prooftrail verify "
         f"{output_path} --vk <vk.key>")
 
 
@@ -199,7 +199,7 @@ def verify(receipt, vk_path, srs_path, as_json):
     data = json.loads(Path(receipt).read_text())
     try:
         res = backend_verify(data, vk_path, srs_path=srs_path, store=store)
-    except ZkmlTrailError as e:
+    except ProofTrailError as e:
         _handle(e)
         return
 
@@ -260,7 +260,7 @@ def agents():
     store = Store()
     reg = store.list_agents()
     if not reg:
-        click.echo("No agents registered yet. Run: zkml-trail setup <model.onnx> "
+        click.echo("No agents registered yet. Run: prooftrail setup <model.onnx> "
                    "--name <name>")
         return
     for aid, info in reg.items():
@@ -276,7 +276,7 @@ def agents():
 def serve(host, port):
     """Run the FastAPI proof/verification server."""
     import uvicorn
-    uvicorn.run("zkml_trail.api:app", host=host, port=port, factory=False)
+    uvicorn.run("prooftrail.api:app", host=host, port=port, factory=False)
 
 
 if __name__ == "__main__":

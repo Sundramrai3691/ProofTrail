@@ -231,7 +231,7 @@ def setup_model(
             f"Key generation (setup) failed: {e}",
             hint="The circuit compiled but key generation failed. This is "
             "usually an SRS/logrows mismatch. Try deleting the SRS cache "
-            "(.zkml-trail/srs) and re-running setup.",
+            "(.prooftrail/srs) and re-running setup.",
         )
     setup_time = time.time() - t0
 
@@ -390,7 +390,7 @@ def _run_prove_subprocess(
     wedged thread pool.
     """
     cmd = [
-        sys.executable, "-m", "zkml_trail._prove_worker",
+        sys.executable, "-m", "prooftrail._prove_worker",
         str(bundle), str(input_path), str(proof_path),
     ]
     last_err = ""
@@ -475,11 +475,11 @@ def verify(
       5. Poseidon input hash in the proof == receipt's input_hash
     """
     store = store or Store()
-    zk = receipt.get("_zkml_verification")
+    zk = receipt.get("_prooftrail_verification")
     if not zk:
         raise VerificationInputError(
-            "Receipt is missing its verification payload (_zkml_verification).",
-            hint="This receipt was not produced by zkml-trail >= 1.0, or it "
+            "Receipt is missing its verification payload (_prooftrail_verification).",
+            hint="This receipt was not produced by prooftrail >= 1.0, or it "
             "was truncated. A verifiable receipt must embed the proof object "
             "and circuit settings.",
         )
@@ -515,7 +515,7 @@ def verify(
             "Could not locate the SRS needed to verify this proof.",
             hint="The structured reference string (SRS) is a public "
             "parameter shared by prover and verifier. Place 'kzg.srs' next "
-            "to the verifying key, pass --srs <path>, or let zkml-trail find "
+            "to the verifying key, pass --srs <path>, or let prooftrail find "
             f"it in the local cache for logrows={logrows}.",
         )
 
@@ -564,8 +564,8 @@ def verify(
         output=proof_output,
         decision=receipt["decision"]["decision"],
         input_hash=receipt["decision"]["input_hash"],
-        timestamp=receipt["zkml_trail"]["timestamp"],
-        timestamp_human=receipt["zkml_trail"]["timestamp_human"],
+        timestamp=receipt["prooftrail"]["timestamp"],
+        timestamp_human=receipt["prooftrail"]["timestamp_human"],
         vk_hash=actual_vk_hash,
         srs_source=srs_source,
         verify_time_s=verify_time,
@@ -593,8 +593,8 @@ def _failed_verify(receipt, vk_hash, source, notes) -> VerifyResult:
         output=receipt.get("decision", {}).get("output", []),
         decision=receipt.get("decision", {}).get("decision", "unknown"),
         input_hash=receipt.get("decision", {}).get("input_hash", ""),
-        timestamp=receipt.get("zkml_trail", {}).get("timestamp", 0),
-        timestamp_human=receipt.get("zkml_trail", {}).get("timestamp_human", ""),
+        timestamp=receipt.get("prooftrail", {}).get("timestamp", 0),
+        timestamp_human=receipt.get("prooftrail", {}).get("timestamp_human", ""),
         vk_hash=vk_hash,
         srs_source=source,
         verify_time_s=0.0,

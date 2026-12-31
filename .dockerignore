@@ -1,6 +1,6 @@
 .git
 .github
-**/.zkml-trail
+**/.prooftrail
 **/.gen
 examples/*/receipt.json
 **/__pycache__

@@ -1,14 +1,14 @@
 """Artifact store: where per-model ZK material lives on disk.
 
-zkml-trail keeps one *bundle* per registered model version. A bundle holds
+prooftrail keeps one *bundle* per registered model version. A bundle holds
 the compiled circuit, the proving key (private), the verifying key
 (public), the SRS (public structured reference string) and metadata. The
 store also records an index mapping model hashes / names / agent ids to
 bundles, plus issued receipts (for API history).
 
-Layout (under ZKML_TRAIL_HOME, default ./.zkml-trail):
+Layout (under PROOFTRAIL_HOME, default ./.prooftrail):
 
-    .zkml-trail/
+    .prooftrail/
       index.json                     # name/hash/agent -> agent_id
       agents/<agent_id>/
         meta.json                    # name, hashes, shapes, decode config
@@ -35,10 +35,10 @@ from typing import Any, Optional
 def home_dir() -> Path:
     """Root of the local artifact store.
 
-    Honors ``ZKML_TRAIL_HOME``; otherwise uses ``./.zkml-trail`` so a repo
+    Honors ``PROOFTRAIL_HOME``; otherwise uses ``./.prooftrail`` so a repo
     checkout is self-contained and predictable.
     """
-    return Path(os.environ.get("ZKML_TRAIL_HOME", ".zkml-trail")).resolve()
+    return Path(os.environ.get("PROOFTRAIL_HOME", ".prooftrail")).resolve()
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -159,7 +159,7 @@ class Store:
     # --- receipts (API history) ------------------------------------------
     def save_receipt(self, agent_id: str, receipt: dict[str, Any]) -> None:
         self.ensure_dirs()
-        rid = receipt["zkml_trail"]["receipt_id"]
+        rid = receipt["prooftrail"]["receipt_id"]
         (self.receipts_dir / f"{rid}.json").write_text(json.dumps(receipt, indent=2))
         # append to per-agent history index
         hist_path = self.bundle_dir(agent_id) / "history.json"
@@ -169,7 +169,7 @@ class Store:
         hist.append(
             {
                 "receipt_id": rid,
-                "timestamp": receipt["zkml_trail"]["timestamp"],
+                "timestamp": receipt["prooftrail"]["timestamp"],
                 "decision": receipt["decision"]["decision"],
                 "output": receipt["decision"]["output"],
             }

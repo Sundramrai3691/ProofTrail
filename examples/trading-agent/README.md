@@ -5,7 +5,7 @@ features and three output logits. The setup task is `classification`, with
 labels `sell`, `hold`, and `buy`.
 
 The model is intentionally small and interpretable. It demonstrates the
-`zkml-trail` pipeline; it is not a trading strategy or a production model.
+`prooftrail` pipeline; it is not a trading strategy or a production model.
 
 ## Files
 
@@ -16,7 +16,7 @@ The model is intentionally small and interpretable. It demonstrates the
 | `verify.sh` | setup, prove, and verify the example |
 
 The example does not ship a pre-generated receipt or verifying key. The
-`verify.sh` script generates them under this example's `.zkml-trail` directory.
+`verify.sh` script generates them under this example's `.prooftrail` directory.
 
 ## Run
 

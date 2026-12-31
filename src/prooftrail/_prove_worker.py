@@ -8,10 +8,10 @@ process lets the parent enforce a wall-clock timeout (kill + retry) instead
 of hanging the whole CLI / API.
 
 Invoked as:
-    python -m zkml_trail._prove_worker <bundle_dir> <input_json> <out_proof>
+    python -m prooftrail._prove_worker <bundle_dir> <input_json> <out_proof>
 
 ``input_json`` is an EZKL-format file ({"input_data": [[...]]}). It is a
-caller-managed temp file and is never persisted by zkml-trail.
+caller-managed temp file and is never persisted by prooftrail.
 """
 
 from __future__ import annotations

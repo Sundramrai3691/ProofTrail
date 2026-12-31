@@ -20,14 +20,14 @@ from pydantic import BaseModel
 
 from .version import __version__
 from .store import Store
-from .errors import ZkmlTrailError
+from .errors import ProofTrailError
 from .backend import setup_model, prove as backend_prove, verify as backend_verify
 from .receipt import build_receipt
 from .inputs import parse_input
 
 
 app = FastAPI(
-    title="zkml-trail",
+    title="ProofTrail-Verifiable-AI-Decisions",
     version=__version__,
     description="Cryptographic receipts for AI agent decisions (ZK proofs via "
     "EZKL / Halo2).",
@@ -39,7 +39,7 @@ _store = Store()
 @app.get("/")
 def root() -> dict[str, Any]:
     return {
-        "service": "zkml-trail",
+        "service": "prooftrail",
         "version": __version__,
         "proving_system": "Halo2/EZKL",
         "endpoints": [
@@ -79,7 +79,7 @@ async def register_agent(
             tmp_path, name, task=task, labels=label_list,
             threshold=threshold, store=_store,
         )
-    except ZkmlTrailError as e:
+    except ProofTrailError as e:
         raise HTTPException(status_code=400, detail={"error": e.message, "hint": e.hint})
     finally:
         Path(tmp_path).unlink(missing_ok=True)
@@ -120,13 +120,13 @@ def decide(agent_id: str, req: DecideRequest) -> dict[str, Any]:
     onnx_path = _store.bundle_dir(agent_id) / "model.onnx"
     try:
         res = backend_prove(str(onnx_path), values, store=_store, agent_id=agent_id)
-    except ZkmlTrailError as e:
+    except ProofTrailError as e:
         raise HTTPException(status_code=400, detail={"error": e.message, "hint": e.hint})
 
     receipt = build_receipt(res)
     _store.save_receipt(agent_id, receipt)
     return {
-        "receipt_id": receipt["zkml_trail"]["receipt_id"],
+        "receipt_id": receipt["prooftrail"]["receipt_id"],
         "decision_output": {
             "output": receipt["decision"]["output"],
             "decision": receipt["decision"]["decision"],
@@ -170,7 +170,7 @@ def verify_receipt(req: VerifyRequest) -> dict[str, Any]:
             )
         try:
             res = backend_verify(receipt, str(vk_path), store=_store)
-        except ZkmlTrailError as e:
+        except ProofTrailError as e:
             raise HTTPException(status_code=400, detail={"error": e.message, "hint": e.hint})
 
     return {

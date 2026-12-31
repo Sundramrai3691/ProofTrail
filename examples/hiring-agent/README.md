@@ -4,7 +4,7 @@ This example uses a tiny static ONNX scorer with six resume features and one
 ReLU-bounded output. The setup task is `score`.
 
 The model is intentionally small and interpretable. It demonstrates the
-`zkml-trail` pipeline; it is not a production hiring system or evidence of
+`prooftrail` pipeline; it is not a production hiring system or evidence of
 fairness.
 
 ## Files
@@ -16,7 +16,7 @@ fairness.
 | `verify.sh` | setup, prove, and verify the example |
 
 The example does not ship a pre-generated receipt or verifying key. The
-`verify.sh` script generates them under this example's `.zkml-trail` directory.
+`verify.sh` script generates them under this example's `.prooftrail` directory.
 
 ## Run
 

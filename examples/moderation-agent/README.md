@@ -5,7 +5,7 @@ and one sigmoid output. The setup task is `binary`, with labels `allow` and
 `remove`.
 
 The model is intentionally small and interpretable. It demonstrates the
-`zkml-trail` pipeline; it is not a production moderation policy.
+`prooftrail` pipeline; it is not a production moderation policy.
 
 ## Files
 
@@ -16,7 +16,7 @@ The model is intentionally small and interpretable. It demonstrates the
 | `verify.sh` | setup, prove, and verify the example |
 
 The example does not ship a pre-generated receipt or verifying key. The
-`verify.sh` script generates them under this example's `.zkml-trail` directory.
+`verify.sh` script generates them under this example's `.prooftrail` directory.
 
 ## Run
 

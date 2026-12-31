@@ -13,9 +13,9 @@ import onnx
 from onnx import helper, numpy_helper, TensorProto
 import pytest
 
-from zkml_trail.store import Store
-from zkml_trail.backend import setup_model, prove, verify
-from zkml_trail.receipt import build_receipt
+from prooftrail.store import Store
+from prooftrail.backend import setup_model, prove, verify
+from prooftrail.receipt import build_receipt
 
 
 def _tiny_model(path: Path) -> None:
@@ -35,7 +35,7 @@ def _tiny_model(path: Path) -> None:
 
 @pytest.fixture
 def store(tmp_path, monkeypatch):
-    monkeypatch.setenv("ZKML_TRAIL_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("PROOFTRAIL_HOME", str(tmp_path / "home"))
     return Store()
 
 

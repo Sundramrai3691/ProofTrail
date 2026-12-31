@@ -75,7 +75,7 @@ def build_receipt(result: ProveResult) -> dict[str, Any]:
     )
 
     receipt: dict[str, Any] = {
-        "zkml_trail": {
+        "prooftrail": {
             "version": RECEIPT_VERSION,
             "receipt_id": receipt_id,
             "timestamp": t,
@@ -125,7 +125,7 @@ def build_receipt(result: ProveResult) -> dict[str, Any]:
         ),
         # Non-spec, machine-only block: everything an independent verifier
         # needs. Kept separate from the human-facing schema above.
-        "_zkml_verification": {
+        "_prooftrail_verification": {
             "proof": result.proof_object,
             "settings": result.settings,
             "logrows": result.logrows,
@@ -142,7 +142,7 @@ def build_receipt(result: ProveResult) -> dict[str, Any]:
 # --------------------------------------------------------------------------
 def inspect_receipt(receipt: dict[str, Any]) -> str:
     """Render a plain-text, honest breakdown of a receipt."""
-    z = receipt.get("zkml_trail", {})
+    z = receipt.get("prooftrail", {})
     a = receipt.get("agent", {})
     d = receipt.get("decision", {})
     att = receipt.get("attestation", {})
@@ -153,12 +153,12 @@ def inspect_receipt(receipt: dict[str, Any]) -> str:
     add = lines.append
 
     add("══════════════════════════════════════════════════════════════")
-    add("  zkml-trail receipt — human-readable breakdown")
+    add("  prooftrail receipt — human-readable breakdown")
     add("══════════════════════════════════════════════════════════════")
     add("")
     add(f"  Receipt ID : {z.get('receipt_id')}")
     add(f"  Issued     : {z.get('timestamp_human')}  ({z.get('timestamp')})")
-    add(f"  Schema     : zkml-trail v{z.get('version')}")
+    add(f"  Schema     : prooftrail v{z.get('version')}")
     add("")
     add("  ── WHAT IS PUBLIC (anyone can see) ──────────────────────────")
     add(f"    Agent id        : {a.get('agent_id')}")
@@ -192,7 +192,7 @@ def inspect_receipt(receipt: dict[str, Any]) -> str:
         add(f"    {chunk}")
     add("")
     add("  To verify independently:")
-    add(f"    zkml-trail verify <this-file> --vk vk.key")
+    add(f"    prooftrail verify <this-file> --vk vk.key")
     add("══════════════════════════════════════════════════════════════")
     return "\n".join(lines)
 

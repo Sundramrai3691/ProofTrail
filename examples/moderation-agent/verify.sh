@@ -4,17 +4,17 @@
 # so a green run is a genuinely verified zero-knowledge proof.
 set -euo pipefail
 cd "$(dirname "$0")"
-export ZKML_TRAIL_HOME="$(pwd)/.zkml-trail"
+export PROOFTRAIL_HOME="$(pwd)/.prooftrail"
 
 echo "[1/3] setup  — compiling ZK circuit + keys (one-time) ..."
-zkml-trail setup model.onnx --name "moderation-agent" --task "binary" --labels "allow,remove" --calibration sample_input.json
+prooftrail setup model.onnx --name "moderation-agent" --task "binary" --labels "allow,remove" --calibration sample_input.json
 
 echo "[2/3] prove  — running inference privately + issuing receipt ..."
-zkml-trail prove --model model.onnx --input sample_input.json --output receipt.json
+prooftrail prove --model model.onnx --input sample_input.json --output receipt.json
 
-VK="$(ls "$ZKML_TRAIL_HOME"/agents/*/vk.key | head -1)"
+VK="$(ls "$PROOFTRAIL_HOME"/agents/*/vk.key | head -1)"
 echo "[3/3] verify — checking the proof with only the public verifying key ..."
-zkml-trail verify receipt.json --vk "$VK"
+prooftrail verify receipt.json --vk "$VK"
 
 echo
-echo "Inspect it:  zkml-trail inspect receipt.json"
+echo "Inspect it:  prooftrail inspect receipt.json"

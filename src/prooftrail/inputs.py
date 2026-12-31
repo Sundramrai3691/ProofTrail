@@ -7,7 +7,7 @@ An agent's "decision input" can be many JSON shapes. We accept:
   * {"input_data": [[...]]}           (native EZKL shape)
   * any nested JSON                   -> numeric leaves flattened in order
 
-This lets `zkml-trail prove --input decision_input.json` work with
+This lets `prooftrail prove --input decision_input.json` work with
 whatever an agent already logs, while still mapping deterministically to
 the fixed circuit input.
 """

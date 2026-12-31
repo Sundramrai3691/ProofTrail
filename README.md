@@ -1,6 +1,6 @@
-# zkml-trail
+# ProofTrail-Verifiable-AI-Decisions
 
-I built `zkml-trail` as a Python project for issuing cryptographic receipts
+I built **ProofTrail-Verifiable-AI-Decisions** (`prooftrail`) as a Python project for issuing cryptographic receipts
 for ONNX AI agent decisions. It compiles a model into an EZKL/Halo2 zero-knowledge
 circuit, runs private inference, produces a proof that the circuit executed
 on a private input and produced a public output, and packages the proof,
@@ -13,7 +13,7 @@ check the proof without receiving the private input or model weights.
 
 The current implementation provides three ways to use the same backend:
 
-- a `zkml-trail` CLI for setup, proving, verification, inspection, agent
+- a `prooftrail` CLI for setup, proving, verification, inspection, agent
   listing, and serving the API;
 - a Python API (`setup_model`, `prove`, `verify`, `build_receipt`, and
   `inspect_receipt`);
@@ -42,7 +42,7 @@ mathematically demonstrate which model executed or which input was used.
 Signing a decision can protect it from alteration, but a signature does not
 prove that the claimed model actually ran.
 
-`zkml-trail` addresses a narrower problem: faithful execution of a fixed
+`prooftrail` addresses a narrower problem: faithful execution of a fixed
 ONNX model in a zero-knowledge proof. It is useful when a decision audit trail
 needs to demonstrate execution against a specific circuit and to keep the
 input and model weights private.
@@ -90,12 +90,12 @@ The project separates orchestration from the EZKL/Halo2 backend:
 - `errors.py` defines teaching-oriented errors and hints.
 - `version.py` owns package, receipt schema, and proving-system version strings.
 
-The local store defaults to `./.zkml-trail` and can be moved with
-`ZKML_TRAIL_HOME`.
+The local store defaults to `./.prooftrail` and can be moved with
+`PROOFTRAIL_HOME`.
 
 ```mermaid
 flowchart LR
-    U[User or agent application] --> CLI[zkml-trail CLI]
+    U[User or agent application] --> CLI[prooftrail CLI]
     U --> API[FastAPI service]
     CLI --> B[backend.py]
     API --> B
@@ -150,7 +150,7 @@ verification still needs the matching public verifying key and SRS.
 
 ### 1. Setup
 
-`setup_model` or `zkml-trail setup`:
+`setup_model` or `prooftrail setup`:
 
 1. hashes the ONNX file;
 2. derives an agent ID from the supplied name and model hash;
@@ -173,7 +173,7 @@ the supplied name and model hash.
 
 ### 2. Proving
 
-`prove` or `zkml-trail prove`:
+`prove` or `prooftrail prove`:
 
 1. resolves the registered agent. The CLI resolves it by model hash.
 2. validates the flattened input length against the setup-time input length.
@@ -205,7 +205,7 @@ earlier rather than retrying indefinitely.
 - human-facing guarantee/limitation fields;
 - a public statement.
 
-The full proof object and settings are stored in `_zkml_verification`.
+The full proof object and settings are stored in `_prooftrail_verification`.
 This makes the receipt self-contained for proof data, while the matching
 verifying key and SRS remain separate public parameters.
 
@@ -213,7 +213,7 @@ verifying key and SRS remain separate public parameters.
 
 `verify`:
 
-1. loads `_zkml_verification` from the receipt;
+1. loads `_prooftrail_verification` from the receipt;
 2. checks that the supplied verifying key hashes to the receipt's `vk_hash`;
 3. locates the SRS from an explicit path, beside the verifying key, or the
    local SRS cache;
@@ -248,16 +248,16 @@ receipt + public verifying key + public SRS
 The normal CLI flow is:
 
 ```bash
-zkml-trail setup model.onnx --name "my-agent" \
+prooftrail setup model.onnx --name "my-agent" \
   --task classification --labels "sell,hold,buy" \
   --calibration sample_input.json
 
-zkml-trail prove --model model.onnx --input decision_input.json \
+prooftrail prove --model model.onnx --input decision_input.json \
   --output receipt.json
 
-zkml-trail verify receipt.json --vk .zkml-trail/agents/<agent_id>/vk.key
+prooftrail verify receipt.json --vk .prooftrail/agents/<agent_id>/vk.key
 
-zkml-trail inspect receipt.json
+prooftrail inspect receipt.json
 ```
 
 The setup output prints the agent ID and artifact paths. The verifying key
@@ -286,7 +286,7 @@ with Python 3.11.
 
 ```text
 .
-├── src/zkml_trail/
+├── src/prooftrail/
 │   ├── __init__.py              # package-level public API
 │   ├── _prove_worker.py         # isolated witness/proof subprocess
 │   ├── api.py                   # FastAPI routes
@@ -353,9 +353,9 @@ The Compose service:
 
 - exposes port 8000;
 - mounts a named volume at `/data`;
-- sets `ZKML_TRAIL_HOME=/data`;
+- sets `PROOFTRAIL_HOME=/data`;
 - sets `RAYON_NUM_THREADS=4`;
-- runs `zkml-trail serve --host 0.0.0.0 --port 8000`.
+- runs `prooftrail serve --host 0.0.0.0 --port 8000`.
 
 Open `http://localhost:8000/docs` for interactive API documentation.
 
@@ -364,23 +364,23 @@ Open `http://localhost:8000/docs` for interactive API documentation.
 The only application environment variable read by the source is:
 
 ```text
-ZKML_TRAIL_HOME
+PROOFTRAIL_HOME
 ```
 
 It sets the root of the local artifact store. The default is
-`./.zkml-trail`.
+`./.prooftrail`.
 
 ```bash
-export ZKML_TRAIL_HOME=/absolute/path/to/zkml-trail-data
+export PROOFTRAIL_HOME=/absolute/path/to/prooftrail-data
 ```
 
 PowerShell:
 
 ```powershell
-$env:ZKML_TRAIL_HOME = "C:\path\to\zkml-trail-data"
+$env:PROOFTRAIL_HOME = "C:\path\to\prooftrail-data"
 ```
 
-Docker Compose sets `ZKML_TRAIL_HOME=/data`.
+Docker Compose sets `PROOFTRAIL_HOME=/data`.
 
 The Dockerfile/Compose configuration also sets `RAYON_NUM_THREADS=4` for
 bounded native thread usage in constrained containers.
@@ -390,10 +390,10 @@ bounded native thread usage in constrained containers.
 ### CLI
 
 ```bash
-zkml-trail --help
-zkml-trail setup --help
-zkml-trail prove --help
-zkml-trail verify --help
+prooftrail --help
+prooftrail setup --help
+prooftrail prove --help
+prooftrail verify --help
 ```
 
 The CLI commands are:
@@ -408,7 +408,7 @@ The CLI commands are:
 ### FastAPI service
 
 ```bash
-zkml-trail serve --host 0.0.0.0 --port 8000
+prooftrail serve --host 0.0.0.0 --port 8000
 ```
 
 or:
@@ -422,7 +422,7 @@ docker compose up
 ### Setup with a representative calibration input
 
 ```bash
-zkml-trail setup model.onnx --name "my-agent" \
+prooftrail setup model.onnx --name "my-agent" \
   --task classification \
   --labels "sell,hold,buy" \
   --calibration representative_input.json
@@ -434,7 +434,7 @@ represent the range and shape of inputs the model will receive.
 ### Prove a decision
 
 ```bash
-zkml-trail prove \
+prooftrail prove \
   --model model.onnx \
   --input decision_input.json \
   --output receipt.json
@@ -461,26 +461,26 @@ leaves in declaration order.
 ### Verify
 
 ```bash
-zkml-trail verify receipt.json --vk .zkml-trail/agents/<agent_id>/vk.key
+prooftrail verify receipt.json --vk .prooftrail/agents/<agent_id>/vk.key
 ```
 
 If the SRS is not beside the verifying key and not in the local cache, pass:
 
 ```bash
-zkml-trail verify receipt.json --vk vk.key --srs kzg.srs
+prooftrail verify receipt.json --vk vk.key --srs kzg.srs
 ```
 
 ### Inspect
 
 ```bash
-zkml-trail inspect receipt.json
+prooftrail inspect receipt.json
 ```
 
 ### Python API
 
 ```python
-from zkml_trail import setup_model, prove, verify, build_receipt
-from zkml_trail.store import Store
+from prooftrail import setup_model, prove, verify, build_receipt
+from prooftrail.store import Store
 
 store = Store()
 setup = setup_model(
@@ -501,7 +501,7 @@ print(verification.verified)
 
 ## API documentation
 
-Run `zkml-trail serve` or Docker Compose, then open
+Run `prooftrail serve` or Docker Compose, then open
 `http://localhost:8000/docs`.
 
 | Method and path | Purpose |
@@ -639,7 +639,7 @@ not separately bound by the proof.
 The default store layout is:
 
 ```text
-.zkml-trail/
+.prooftrail/
 ├── index.json
 ├── agents/
 │   └── <agent_id>/
@@ -696,7 +696,7 @@ does not independently validate all of those claims. Treat them as
 human-readable statements, not as additional cryptographic guarantees.
 
 The receipt's `attestation.verified` field is set when the receipt is
-constructed. It is not a substitute for running `zkml-trail verify`.
+constructed. It is not a substitute for running `prooftrail verify`.
 
 ### Model hash limitation
 
@@ -728,7 +728,7 @@ uploaded ONNX models and runs native proof setup/proving workloads, so it
 should not be exposed to untrusted users without resource controls.
 
 The proving key is kept in the server's local store. Do not expose
-`ZKML_TRAIL_HOME` or the proving key through the API.
+`PROOFTRAIL_HOME` or the proving key through the API.
 
 ### Input privacy
 
@@ -781,7 +781,7 @@ Possible future work, without changing the current implementation:
 
 ## Licence and acknowledgements
 
-`zkml-trail` is licensed under the MIT License. See [LICENSE](LICENSE).
+`prooftrail` is licensed under the MIT License. See [LICENSE](LICENSE).
 
 The existing MIT copyright notice is preserved.
 

@@ -1,8 +1,8 @@
 """Fast unit tests that don't require the prover."""
 
-from zkml_trail.inputs import parse_input
-from zkml_trail.receipt import decode_decision
-from zkml_trail.store import BundleMeta
+from prooftrail.inputs import parse_input
+from prooftrail.receipt import decode_decision
+from prooftrail.store import BundleMeta
 
 
 def _meta(task, labels=None, threshold=0.5):

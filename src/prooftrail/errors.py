@@ -1,4 +1,4 @@
-"""Error types for zkml-trail.
+"""Error types for prooftrail.
 
 A core product requirement: error messages must *teach* the ZK concept
 that tripped the user up, not just say "it failed". Each error below
@@ -8,8 +8,8 @@ carries a short, actionable explanation that points at a concrete fix.
 from __future__ import annotations
 
 
-class ZkmlTrailError(Exception):
-    """Base class for all zkml-trail errors.
+class ProofTrailError(Exception):
+    """Base class for all prooftrail errors.
 
     ``hint`` is an optional, human-facing explanation that the CLI prints
     in a dedicated, highlighted block so the user knows what to do next.
@@ -26,23 +26,23 @@ class ZkmlTrailError(Exception):
         return self.message
 
 
-class CircuitCompilationError(ZkmlTrailError):
+class CircuitCompilationError(ProofTrailError):
     """Raised when an ONNX model cannot be turned into a ZK circuit."""
 
 
-class ModelNotSetupError(ZkmlTrailError):
+class ModelNotSetupError(ProofTrailError):
     """Raised when proving is attempted before ``setup`` has run."""
 
 
-class ProofGenerationError(ZkmlTrailError):
+class ProofGenerationError(ProofTrailError):
     """Raised when witness/proof generation fails."""
 
 
-class VerificationInputError(ZkmlTrailError):
+class VerificationInputError(ProofTrailError):
     """Raised when a receipt or verifying key is malformed."""
 
 
-class InputShapeError(ZkmlTrailError):
+class InputShapeError(ProofTrailError):
     """Raised when a decision input does not match the model's input shape."""
 
 
@@ -73,7 +73,7 @@ HINT_NOT_SETUP = (
     "This model has no ZK circuit yet. Proving needs a proving key and a\n"
     "compiled circuit, which are produced once per model version.\n\n"
     "Fix: run setup first:\n"
-    "    zkml-trail setup <model.onnx> --name <agent-name>\n"
+    "    prooftrail setup <model.onnx> --name <agent-name>\n"
     "Setup is a one-time cost per model version; proving is cheap after."
 )
 
